@@ -1,0 +1,48 @@
+"""Clicks through the real screens in a browser, connected to the simulated controller."""
+import subprocess, time, sys, os
+from playwright.sync_api import sync_playwright
+os.chdir(os.path.dirname(os.path.abspath(__file__)) + "/.."); os.makedirs("out/shots", exist_ok=True)
+sim = subprocess.Popen(["out/dxsim", "7777"], stdin=subprocess.PIPE, stdout=open("out/ui_sim.log", "w"), text=True)
+pv = subprocess.Popen(["java", "-cp", "out/jt", "Preview", "android/app/src/main/assets", "out/test.dxfw"], stdout=subprocess.PIPE, text=True); pv.stdout.readline()
+def bike(s): sim.stdin.write(s + "\n"); sim.stdin.flush()
+res = []; errs = []
+def ok(n, c): res.append(bool(c)); print(("PASS  " if c else "FAIL  ") + n)
+def slog(): return open("out/ui_sim.log").read()
+try:
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(); p = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1.5, has_touch=True)
+        p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if m.type == "error" and "404" not in m.text else None)
+        shot = lambda n: p.screenshot(path=f"out/shots/{n}.png")
+        p.goto("http://127.0.0.1:8099/"); p.wait_for_timeout(600); shot("00_start")
+        p.click("#devbtn"); p.click("[data-s='1']"); p.wait_for_selector("[data-f^='24']"); shot("01_find"); p.click("[data-f^='24']")
+        p.wait_for_selector("#inp"); p.fill("#inp", "DeviceX@101"); p.click("#yes"); p.wait_for_selector("#p1"); shot("02_newpw")
+        ok("First login asks for a new password", True); p.fill("#p1", "MyBike#2026"); p.fill("#p2", "MyBike#2026"); p.click("#yes"); p.wait_for_timeout(900)
+        ok("Header shows Connected", "Connected" in p.inner_text("#hst")); shot("03_home")
+        for r in ["MAIN", "SW", "FOG", "HB"]: p.click(f"#home [data-relay={r}]"); p.wait_for_timeout(150)
+        p.wait_for_timeout(400); ok("Home switches turn four relays on", p.locator("#home .lamp.on").count() == 4); bike("pose 24 3")
+        p.dispatch_event("#ign", "pointerdown", {"pointerId": 1}); p.wait_for_selector("#yes"); shot("04_arm"); p.click("#yes"); p.wait_for_timeout(400)
+        p.locator("#ign").scroll_into_view_if_needed(); p.evaluate("document.querySelector('main').scrollTop=200"); bx = p.locator("#ign").bounding_box(); p.mouse.move(bx["x"] + 40, bx["y"] + 40); p.mouse.down(); p.wait_for_timeout(700); shot("05_start_held"); on = "IGN D12 LOW" in slog(); p.mouse.up(); p.wait_for_timeout(300)
+        ok("START works only after arming, stops on release", on and slog().count("IGN D12 LOW") == 1 and slog().count("IGN D12 HIGH") == 1)
+        p.click("[data-tab=lights]"); p.click("#lights [data-relay=L_IND]"); p.click("#lights [data-relay=R_DRL]"); p.wait_for_timeout(400); shot("06_lights"); p.click("#lights [data-relay=R_DRL]"); p.click("#lights [data-relay=L_IND]"); p.wait_for_timeout(300)
+        p.click("#patGo"); p.wait_for_timeout(500); ok("Pattern starts from the screen", p.inner_text("#patSt") == "Running"); p.click("#patGo")
+        p.click("[data-tab=cal]"); p.wait_for_timeout(200); bike("pose 0 0"); p.wait_for_timeout(1500); p.click("[data-op='0']")
+        for i, q in enumerate(["0 0", "0 -9", "0 9", "-18 0", "18 0"], 1):
+            bike("pose " + q); p.wait_for_timeout(1700); p.wait_for_selector(f"[data-op='{i}']"); (shot("07_cal") if i == 4 else None); p.click(f"[data-op='{i}']"); p.wait_for_timeout(1900)
+        p.click("[data-op='6']"); p.wait_for_selector("[data-op='7']"); shot("08_cal_result"); p.click("[data-op='7']"); p.wait_for_timeout(700); ok("Guided calibration completes", p.inner_text("#calSaved") == "Calibrated")
+        p.click("[data-tab=monitor]")
+        for q in ["-30 0", "12 6", "28 -4", "-22 2"]: bike("pose " + q); bike("accel 0.25 0.1 0"); p.wait_for_timeout(1500); bike("accel -0.2 -0.1 0"); p.wait_for_timeout(700)
+        bike("accel 0 0 0"); p.wait_for_timeout(2500); shot("09_monitor"); r = float(p.inner_text("[data-t=roll]")); ok(f"Monitor shows the simulated lean ({r})", abs(r + 22) < 1.5)
+        p.evaluate("document.querySelector('main').scrollTop=880"); p.wait_for_timeout(200); shot("10_monitor2"); p.click("[data-tab=home]"); p.wait_for_timeout(500); shot("11_home_lean")
+        bike("pose 80 0"); p.wait_for_timeout(3500); shot("12_fall"); ok("Fall alert is shown as a sensor reading", "not a confirmed accident" in p.inner_text("#banner")); p.click("#banner button"); bike("pose 0 0")
+        p.click("[data-tab=diag]"); p.wait_for_timeout(1300); shot("13_diag"); p.click("[data-tab=home]"); 
+        for r in ["MAIN", "SW"]: p.click(f"#home [data-relay={r}]")
+        p.wait_for_timeout(400); p.click("[data-tab=set]"); p.wait_for_timeout(300); shot("14_settings"); p.click("#oPick"); p.wait_for_timeout(500); p.click("#oGo"); p.click("#yes"); p.wait_for_timeout(2500); shot("15_update")
+        p.wait_for_function("document.querySelector('#oText').textContent.includes('confirmed')", timeout=90000); ok("Firmware update finishes from the screen", True)
+        bike("drop"); p.wait_for_timeout(300); shot("16_lost"); ok("Link loss is clearly shown", "Connection lost" in p.inner_text("#banner")); p.wait_for_timeout(2500)
+        p.click("[data-v=light]"); p.click("[data-tab=home]"); p.wait_for_timeout(300); shot("17_light")
+        w = p.evaluate("[...document.querySelectorAll('nav button')].map(b=>{b.click();const m=document.querySelector('main');return m.scrollWidth-m.clientWidth})"); ok("No sideways scrolling at 390 px", max(w) <= 0)
+        p.set_viewport_size({"width": 340, "height": 640}); w = p.evaluate("[...document.querySelectorAll('nav button')].map(b=>{b.click();const m=document.querySelector('main');return m.scrollWidth-m.clientWidth})"); ok("No sideways scrolling at 340 px", max(w) <= 0)
+        p.click("[data-tab=set]"); p.click("[data-v=dark]"); p.set_viewport_size({"width": 1180, "height": 800}); p.click("[data-tab=home]"); bike("pose 15 0"); p.wait_for_timeout(1500); shot("18_tablet"); p.click("[data-tab=monitor]"); p.wait_for_timeout(500); shot("19_tablet_mon")
+        ok("No script errors", not errs); b.close()
+finally: pv.kill(); sim.kill()
+print(errs[:5]); print(sum(res), "of", len(res), "passed"); sys.exit(0 if all(res) else 1)

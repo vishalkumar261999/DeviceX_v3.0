@@ -1,0 +1,65 @@
+{
+ "version": 2,
+ "sof": [213, 88],
+ "max_payload": 512,
+ "types": {
+  "HELLO": 1, "HELLO_ACK": 2, "AUTH": 3, "AUTH_OK": 4, "AUTH_FAIL": 5, "LOGOUT": 6, "SET_PASSWORD": 7,
+  "CMD": 16, "ACK": 17, "NACK": 18,
+  "HEARTBEAT": 32, "HEARTBEAT_ACK": 33,
+  "TELEMETRY": 48, "RELAY_STATE": 49, "EVENT": 50, "GET_DIAG": 51, "DIAG": 52, "GET_LOG": 53,
+  "GET_CONFIG": 64, "CONFIG": 65, "SET_CONFIG": 66, "SET_NAME": 67,
+  "CAL": 80, "CAL_STATUS": 81,
+  "OTA_BEGIN": 96, "OTA_DATA": 97, "OTA_END": 98, "OTA_ACK": 99, "OTA_ABORT": 100,
+  "CAN_STATUS": 112, "CAN_ENGINE": 113, "CAN_SPEED": 114, "CAN_RPM": 115, "CAN_FUEL": 116,
+  "CAN_TEMPERATURE": 117, "CAN_THROTTLE": 118, "CAN_DIAGNOSTICS": 119, "CAN_FAULT_CODES": 120,
+  "CAN_BATCH": 121, "CAN_CTRL": 122, "CAN_STATS": 123,
+  "SEC_STATUS": 124, "SEC_CONFIG": 125
+ },
+ "commands": {
+  "MAIN_ON": 1, "MAIN_OFF": 2, "SW_ON": 3, "SW_OFF": 4, "IGN_ON": 5, "IGN_OFF": 6,
+  "HORN_GND_ON": 7, "HORN_GND_OFF": 8, "HORN_POS_ON": 9, "HORN_POS_OFF": 10,
+  "FOG_ON": 11, "FOG_OFF": 12, "HB_ON": 13, "HB_OFF": 14,
+  "L_DRL_ON": 15, "L_DRL_OFF": 16, "R_DRL_ON": 17, "R_DRL_OFF": 18,
+  "L_IND_ON": 19, "L_IND_OFF": 20, "R_IND_ON": 21, "R_IND_OFF": 22,
+  "HORN_PRESS": 32, "HORN_RELEASE": 33, "ARM_START": 34, "LOCK": 35, "UNLOCK": 36, "QUICK_START": 37, "ALL_OFF": 38,
+  "HAZARD_ON": 39, "HAZARD_OFF": 40, "SEC_ALARM_ACK": 41, "SEC_TEST_ALARM": 42,
+  "MODE_12A": 48, "MODE_12B": 49, "MODE_5": 50, "MODE_34": 51, "MODE_SYNC": 52, "MODE_ALTER": 53,
+  "MODE_COMB": 54, "MODE_SOLO_DRL": 55, "MODE_SOLO_IND": 56, "MODE_FJ_CUSTOM": 57,
+  "CUSTOM_START": 58, "CUSTOM_STOP": 59,
+  "CAN_START": 64, "CAN_STOP": 65, "CAN_SET_BITRATE": 66, "CAN_AUTODETECT": 67,
+  "SEC_SET_CONFIG": 68
+ },
+ "errors": {
+  "UNKNOWN": [1, "Unknown command"], "BAD_PAYLOAD": [2, "Bad data in command"], "NOT_AUTH": [3, "Not logged in"],
+  "LOCKED": [4, "Controller is locked"], "OTA_ACTIVE": [5, "Blocked during firmware update"], "RATE_LIMIT": [6, "Too many commands, slow down"],
+  "CONFLICT": [7, "A light pattern is using this output, stop it first"], "NOT_ARMED": [8, "Starter is not armed"],
+  "NOT_DEFINED": [9, "This mode is not defined yet"], "SAFETY": [10, "Blocked for safety: bike is tilted or fallen"],
+  "MUST_CHANGE_PW": [11, "Change the default password first"], "STORAGE": [12, "Could not save to memory"],
+  "CAL_UNSTABLE": [13, "Bike moved during capture, hold still"], "CAL_INCOMPLETE": [14, "Calibration steps are missing"],
+  "CAL_GEOMETRY": [15, "Tilt too small or positions mixed up"], "SENSOR": [16, "Motion sensor not available"],
+  "OTA_SIGNATURE": [17, "Firmware signature is not valid"], "OTA_VERSION": [18, "Firmware is not for this controller or is older"],
+  "OTA_SIZE": [19, "Firmware is too large"], "OTA_WRITE": [20, "Firmware write or check failed"],
+  "COOLDOWN": [21, "Wait a moment before pressing again"], "STALE": [22, "Old command ignored"],
+  "CAN_ABSENT": [23, "CAN is not connected"], "HOLD_ENDED": [24, "Time limit reached, release and press again"],
+  "RELAYS_ON": [25, "Turn Main and Kill/Wake relays off first"],
+  "HORN_UNVERIFIED": [26, "Horn circuit not verified for autonomous alarm"],
+  "CAN_TX_BLOCKED": [27, "CAN transmit blocked (listen-only safety)"]
+ },
+ "relays": [
+  ["MAIN", 13, "Main Switch"], ["SW", 14, "Kill/Wake"], ["IGN", 25, "Engine Start"], ["HORN_GND", 33, "Horn GND"],
+  ["HORN_POS", 27, "Horn +12V"], ["FOG", 16, "Fog Lights"], ["HB", 5, "High Beam"], ["L_DRL", 19, "DRL Left"],
+  ["R_DRL", 4, "DRL Right"], ["L_IND", 23, "Left Indicator"], ["R_IND", 26, "Right Indicator"]
+ ],
+ "events": {
+  "BOOT": [1, "Controller started"], "CONNECT": [2, "Phone connected"], "DISCONNECT": [3, "Phone disconnected"], "AUTH_OK": [4, "Login OK"],
+  "AUTH_FAIL": [5, "Login failed"], "LINK_LOST": [6, "Heartbeat lost"], "IGN_TIMEOUT": [7, "Starter auto-released"], "HORN_TIMEOUT": [8, "Horn auto-released"],
+  "FALL": [9, "Possible fall detected"], "IMPACT": [10, "Possible impact detected"], "BRAKE": [11, "Hard braking detected"], "VIBRATION": [12, "High vibration"],
+  "TILT": [13, "Abnormal inclination"], "SENSOR_FAIL": [14, "Motion sensor lost"], "SENSOR_OK": [15, "Motion sensor ready"], "CAL_SAVED": [16, "Calibration saved"],
+  "OTA_START": [17, "Update started"], "OTA_DONE": [18, "Update written, restarting"], "OTA_FAIL": [19, "Update failed"], "OTA_CONFIRMED": [20, "New firmware confirmed"],
+  "PATTERN_STOP": [21, "Pattern stopped"], "LOCKED": [22, "Locked"], "UNLOCKED": [23, "Unlocked"], "STORAGE_ERR": [24, "Memory save error"],
+  "RX_OVERFLOW": [25, "Bluetooth buffer overflow"], "PW_CHANGED": [26, "Password changed"], "ROLLBACK": [27, "Firmware rolled back"],
+  "SEC_ALARM": [28, "Security tilt alarm triggered"], "SEC_RECOVERED": [29, "Security lock restored after reboot"],
+  "SEC_DEGRADED": [30, "Security protection degraded (IMU unavailable)"], "CAN_STARTED": [31, "CAN listen-only started"],
+  "CAN_STOPPED": [32, "CAN stopped"], "CAN_BUS_OFF": [33, "CAN bus-off detected"]
+ }
+}

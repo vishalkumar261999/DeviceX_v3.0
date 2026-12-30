@@ -1,0 +1,304 @@
+/* Upgraded NS400Z studio showcase and interactive 3D viewport styling */
+
+.ns-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 760px) {
+  .ns-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ns-panel {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1d262d 0%, #151c22 68%, #0f1419 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-side-panel {
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  width: 100%;
+}
+
+.ns-front-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 10px 8px;
+  min-height: 280px;
+}
+
+.ns-front-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.ns-media-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-front-panel .ns-media-frame {
+  aspect-ratio: 3 / 4;
+  max-height: 290px;
+  margin: 0 auto;
+}
+
+.ns-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.ns-side-panel .ns-photo {
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 68%, transparent 100%);
+}
+
+.ns-front-panel .ns-photo {
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse 90% 92% at 50% 48%, #000 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 92% at 50% 48%, #000 72%, transparent 100%);
+}
+
+.ns-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ns-front-labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 10px;
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.ns-front-labels span {
+  padding: 2px 3px;
+  border-radius: 4px;
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ns-front-labels span.on-drl {
+  color: #f8fafc;
+  border-color: rgba(248, 250, 252, 0.35);
+  background: rgba(248, 250, 252, 0.1);
+}
+
+.ns-front-labels span.on-hb {
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.14);
+}
+
+.ns-front-labels span.on-fog {
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.ns-front-labels span.on-ind {
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.ns-badge-lock {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.72);
+  border: 1px solid rgba(239, 68, 68, 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.ns-bike-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.72);
+  pointer-events: none;
+}
+
+@keyframes dxBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.12; }
+}
+
+.dx-blink {
+  animation: dxBlink 0.75s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-blink {
+    animation: none;
+  }
+}
+
+/* Full-width studio 3D motorcycle viewport on Ride tab */
+#ride > .card:first-child {
+  grid-column: 1 / -1;
+}
+
+.bike3d-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: radial-gradient(ellipse at 50% 42%, #1d2733 0%, #10161e 65%, #090d12 100%);
+}
+
+canvas#bike {
+  width: 100% !important;
+  height: 440px !important;
+  display: block;
+  border: none !important;
+  border-radius: 0 !important;
+  cursor: grab;
+  touch-action: none;
+  background: transparent !important;
+}
+
+canvas#bike:active {
+  cursor: grabbing;
+}
+
+.bike3d-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: rgba(12, 17, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 4;
+  max-width: calc(100% - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bike3d-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.bike3d-dock button {
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.bike3d-dock button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.bike3d-dock button.on {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+}
+
+.bike3d-hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bike3d-hud b {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+}
+
+.bike3d-hud span {
+  font-size: 10px;
+  color: #94a3b8;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bike3d-hint {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 10px;
+  color: rgba(148, 163, 184, 0.85);
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (max-width: 640px) {
+  canvas#bike {
+    height: 330px !important;
+  }
+  .bike3d-hint {
+    display: none;
+  }
+}
+
+body.light .ns-panel {
+  border-color: rgba(15, 23, 42, 0.14);
+}

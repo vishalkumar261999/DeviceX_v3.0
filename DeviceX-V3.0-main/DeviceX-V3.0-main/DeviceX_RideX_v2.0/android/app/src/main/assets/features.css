@@ -1,0 +1,36 @@
+/* DeviceX RideX feature upgrades */
+
+/* Home: bike visual stays pinned at the top while other cards scroll under it */
+.hero-sticky {
+  position: sticky; top: 0; z-index: 5;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+#nsSvgWrap svg,
+.hero-png {
+  display: block; width: 100%; height: auto; max-height: 36vh;
+  margin: 0 auto; object-fit: contain; background: transparent;
+  transform-origin: 50% 60%; transition: transform 0.12s linear;
+}
+.hero-has-png #nsSvgWrap { display: none; }
+
+/* Engine update card */
+#engGrid { grid-template-columns: repeat(2, 1fr); }
+
+/* Custom light modes */
+.cm-relays { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cm-relays label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); }
+.cm-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--surface2); border-radius: 8px; font-size: 12px;
+}
+.cm-item small { color: var(--muted); display: block; }
+
+/* Bottom tab bar: allow sliding to the last tab on touch and mouse */
+nav {
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  cursor: grab;
+}
+nav:active { cursor: grabbing; }
+nav button { scroll-snap-align: center; }
